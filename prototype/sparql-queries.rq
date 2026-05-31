@@ -1,0 +1,98 @@
+# ===========================================================================
+# OTY-BG SPARQL Sorgu Örnekleri
+# Pipeline Configuration Queries for Ontology-Based Governance
+# ===========================================================================
+
+# ─── Sorgu 1: Yüksek Riskli Sistemler İçin Zorunlu Yönetişim Gereklilikleri ───
+# Hedef: Bir sistem YÜKSEK-risk olarak sınıflandırıldığında hangi gereklilikler
+#        otomatik olarak etkinleştirilmelidir?
+
+PREFIX : <http://govai-pipe.org/ontology/2026/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?regulation ?requirement ?component ?metric
+WHERE {
+  ?regulation :requires ?requirement .
+  ?requirement :enforcedBy ?component .
+  ?component :produces ?metric .
+  ?regulation :classifiedAs :Risk_High .
+}
+ORDER BY ?regulation
+
+# ─── Sorgu 2: Etken YZ Sistemleri İçin Gereklilikler (KVKK Mart 2026) ───
+# Hedef: Yeni KVKK Etken YZ rehberi hangi ardışık düzen bileşenlerini
+#        etkilemektedir?
+
+PREFIX : <http://govai-pipe.org/ontology/2026/>
+
+SELECT ?requirement ?component ?autonomyLevel
+WHERE {
+  :KVKK_Agentic_AI_Guidance :requires ?requirement .
+  ?requirement :enforcedBy ?component .
+  OPTIONAL { ?requirement :appliesToAutonomyLevel ?autonomyLevel }
+}
+
+# ─── Sorgu 3: Belirli Bir Bileşeni Etkileyen Tüm Düzenlemeler ───
+# Hedef: Yanlılık Test Paketi hangi düzenlemeler tarafından yönetilmektedir?
+
+PREFIX : <http://govai-pipe.org/ontology/2026/>
+
+SELECT ?regulation ?requirement ?threshold
+WHERE {
+  ?component rdfs:label "Bias Testing Suite"@en .
+  ?component :governedBy ?regulation .
+  ?regulation :requires ?requirement .
+  OPTIONAL { ?requirement :hasThreshold ?threshold }
+}
+
+# ─── Sorgu 4: Bir Kuruma Atanan Tüm Gereklilikler ───
+# Hedef: Kamu YZ Genel Müdürlüğü hangi yönetişim gerekliliklerinden sorumludur?
+
+PREFIX : <http://govai-pipe.org/ontology/2026/>
+
+SELECT ?requirement ?description ?regulation
+WHERE {
+  ?requirement :assignedTo :Public_AI_Directorate .
+  ?requirement :hasDescription ?description .
+  ?regulation :requires ?requirement .
+}
+
+# ─── Sorgu 5: Eşik Değeri Olan Tüm Gereklilikler ───
+# Hedef: Sayısal eşik değeri olan tüm yönetişim gereklilikleri
+#        (otomatik pipeline yapılandırması için)
+
+PREFIX : <http://govai-pipe.org/ontology/2026/>
+
+SELECT ?requirement ?threshold ?component
+WHERE {
+  ?requirement :hasThreshold ?threshold .
+  ?requirement :enforcedBy ?component .
+}
+ORDER BY DESC(?threshold)
+
+# ─── Sorgu 6: Tam İzlenebilirlik Zinciri ───
+# Hedef: Bir gereklilikten başlayarak tam zinciri göster
+#        Düzenleme → Gereklilik → Bileşen → Metrik → Eşik
+
+PREFIX : <http://govai-pipe.org/ontology/2026/>
+
+SELECT ?regulation ?requirement ?component ?metric ?threshold
+WHERE {
+  ?regulation :requires ?requirement .
+  ?requirement :enforcedBy ?component .
+  ?component :produces ?metric .
+  OPTIONAL { ?requirement :hasThreshold ?threshold }
+}
+ORDER BY ?regulation
+
+# ─── Sorgu 7: AB YZ Yasası Kapsamındaki Tüm Gereklilikler ───
+# Hedef: AB YZ Yasası'nın GovAI'a yansıyan tüm gereklilikleri
+
+PREFIX : <http://govai-pipe.org/ontology/2026/>
+
+SELECT ?requirement ?component ?metric
+WHERE {
+  :EU_AI_Act :requires ?requirement .
+  ?requirement :enforcedBy ?component .
+  ?component :produces ?metric .
+}

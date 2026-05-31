@@ -1,0 +1,546 @@
+# ===========================================================================
+# OTY-BG: Ontoloji Tabanlı Yönetişim Bilgi Grafiği
+# GovAI Ontology for Turkish AI Regulations
+# Format: Turtle (W3C RDF 1.1)
+# ===========================================================================
+
+@prefix :        <http://govai-pipe.org/ontology/2026/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+
+# ===========================================================================
+# ONTOLOGY HEADER
+# ===========================================================================
+
+:GovAIOntology a owl:Ontology ;
+    dct:title "OTY-BG: Ontoloji Tabanlı Yönetişim Bilgi Grafiği"@tr ;
+    dct:title "OTY-BG: Ontology-Based Governance Knowledge Graph"@en ;
+    dct:creator "Ahmet Kaplan" ;
+    dct:created "2026-05-31"^^xsd:date ;
+    dct:description "Turkish AI governance regulations encoded as machine-readable semantic triples for automated pipeline configuration"@en ;
+    dct:description "Türk YZ düzenlemelerinin otomatik ardışık düzen yapılandırması için makine tarafından okunabilir anlamsal üçlüler olarak kodlanması"@tr ;
+    owl:versionInfo "1.0.0" .
+
+# ===========================================================================
+# CLASSES (Ontology Types)
+# ===========================================================================
+
+# --- Regulatory Source ---
+:RegulatorySource a owl:Class ;
+    rdfs:label "Düzenleyici Kaynak"@tr ;
+    rdfs:label "Regulatory Source"@en ;
+    rdfs:comment "A law, regulation, guideline, or policy document that imposes governance requirements on AI systems."@en .
+
+# --- Governance Requirement ---
+:GovernanceRequirement a owl:Class ;
+    rdfs:label "Yönetişim Gerekliliği"@tr ;
+    rdfs:label "Governance Requirement"@en ;
+    rdfs:comment "A specific, testable obligation derived from a regulatory source, mapped to pipeline components."@en .
+
+# --- Pipeline Component ---
+:PipelineComponent a owl:Class ;
+    rdfs:label "Boru Hattı Bileşeni"@tr ;
+    rdfs:label "Pipeline Component"@en ;
+    rdfs:comment "A technical component in the GovAI governance pipeline that enforces one or more governance requirements."@en .
+
+# --- Metric / Artifact ---
+:MetricArtifact a owl:Class ;
+    rdfs:label "Metrik / Yapıt"@tr ;
+    rdfs:label "Metric / Artifact"@en ;
+    rdfs:comment "A measurable output or document produced by a pipeline component, providing evidence of compliance."@en .
+
+# --- Risk Tier ---
+:RiskTier a owl:Class ;
+    rdfs:label "Risk Kademesi"@tr ;
+    rdfs:label "Risk Tier"@en .
+
+# --- Institution ---
+:Institution a owl:Class ;
+    rdfs:label "Kurum"@tr ;
+    rdfs:label "Institution"@en ;
+    rdfs:comment "A governmental body responsible for AI governance oversight."@en .
+
+# --- Autonomy Level ---
+:AutonomyLevel a owl:Class ;
+    rdfs:label "Otonomi Seviyesi"@tr ;
+    rdfs:label "Autonomy Level"@en .
+
+# ===========================================================================
+# OBJECT PROPERTIES
+# ===========================================================================
+
+:requires a owl:ObjectProperty ;
+    rdfs:label "gerektirir"@tr ;
+    rdfs:label "requires"@en ;
+    rdfs:domain :RegulatorySource ;
+    rdfs:range :GovernanceRequirement .
+
+:enforcedBy a owl:ObjectProperty ;
+    rdfs:label "tarafından uygulanır"@tr ;
+    rdfs:label "enforced by"@en ;
+    rdfs:domain :GovernanceRequirement ;
+    rdfs:range :PipelineComponent .
+
+:produces a owl:ObjectProperty ;
+    rdfs:label "üretir"@tr ;
+    rdfs:label "produces"@en ;
+    rdfs:domain :PipelineComponent ;
+    rdfs:range :MetricArtifact .
+
+:classifiedAs a owl:ObjectProperty ;
+    rdfs:label "sınıflandırılır"@tr ;
+    rdfs:label "classified as"@en ;
+    rdfs:domain :RegulatorySource ;
+    rdfs:range :RiskTier .
+
+:governedBy a owl:ObjectProperty ;
+    rdfs:label "tarafından yönetilir"@tr ;
+    rdfs:label "governed by"@en ;
+    rdfs:domain :PipelineComponent ;
+    rdfs:range :RegulatorySource .
+
+:assignedTo a owl:ObjectProperty ;
+    rdfs:label "atanır"@tr ;
+    rdfs:label "assigned to"@en ;
+    rdfs:domain :GovernanceRequirement ;
+    rdfs:range :Institution .
+
+:hasSubRequirement a owl:ObjectProperty ;
+    rdfs:label "alt gerekliliğe sahiptir"@tr ;
+    rdfs:label "has sub-requirement"@en ;
+    rdfs:domain :GovernanceRequirement ;
+    rdfs:range :GovernanceRequirement .
+
+:appliesToAutonomyLevel a owl:ObjectProperty ;
+    rdfs:label "otonomi seviyesine uygulanır"@tr ;
+    rdfs:label "applies to autonomy level"@en ;
+    rdfs:domain :GovernanceRequirement ;
+    rdfs:range :AutonomyLevel .
+
+# ===========================================================================
+# DATA PROPERTIES
+# ===========================================================================
+
+:hasThreshold a owl:DatatypeProperty ;
+    rdfs:label "eşik değere sahiptir"@tr ;
+    rdfs:label "has threshold"@en ;
+    rdfs:domain :GovernanceRequirement ;
+    rdfs:range xsd:decimal .
+
+:hasEffectiveDate a owl:DatatypeProperty ;
+    rdfs:label "yürürlük tarihine sahiptir"@tr ;
+    rdfs:label "has effective date"@en ;
+    rdfs:domain :RegulatorySource ;
+    rdfs:range xsd:date .
+
+:hasPenalty a owl:DatatypeProperty ;
+    rdfs:label "cezaya sahiptir"@tr ;
+    rdfs:label "has penalty"@en ;
+    rdfs:domain :GovernanceRequirement ;
+    rdfs:range xsd:string .
+
+:hasMetricValue a owl:DatatypeProperty ;
+    rdfs:label "metrik değerine sahiptir"@tr ;
+    rdfs:label "has metric value"@en ;
+    rdfs:domain :MetricArtifact ;
+    rdfs:range xsd:decimal .
+
+:hasDescription a owl:DatatypeProperty ;
+    rdfs:label "açıklamaya sahiptir"@tr ;
+    rdfs:label "has description"@en ;
+    rdfs:domain owl:Thing ;
+    rdfs:range xsd:string .
+
+# ===========================================================================
+# INSTANCES: REGULATORY SOURCES
+# ===========================================================================
+
+:EU_AI_Act a :RegulatorySource ;
+    dct:title "European Union Artificial Intelligence Act (Regulation 2024/1689)"@en ;
+    dct:title "Avrupa Birliği Yapay Zeka Yasası (Tüzük 2024/1689)"@tr ;
+    :hasEffectiveDate "2024-08-01"^^xsd:date ;
+    :hasDescription "World's first binding AI regulation with four-tier risk classification"@en .
+
+:Turkey_AI_Law_Bill_2234 a :RegulatorySource ;
+    dct:title "Yapay Zeka Kanun Teklifi (Esas No. 2/2234)"@tr ;
+    dct:title "Turkish AI Law Bill (Esas No. 2/2234)"@en ;
+    :hasEffectiveDate "2024-06-24"^^xsd:date ;
+    :hasDescription "Comprehensive AI law bill with risk-based classification, conformity assessment, and registry requirements"@en .
+
+:Turkey_AI_Amendments_3358 a :RegulatorySource ;
+    dct:title "Bazı Kanunlarda Değişiklik Yapılmasına Dair Kanun Teklifi (Esas No. 2/3358)"@tr ;
+    dct:title "Turkish AI Amendments Bill (Esas No. 2/3358)"@en ;
+    :hasEffectiveDate "2025-11-07"^^xsd:date ;
+    :hasDescription "Amendments to existing laws: deepfake labeling, 6-hour takedown, criminal liability for AI use"@en .
+
+:KVKK_Agentic_AI_Guidance a :RegulatorySource ;
+    dct:title "KVKK Etken Yapay Zeka Sistemleri Rehberi (Mart 2026)"@tr ;
+    dct:title "KVKK Agentic AI Systems Guidance (March 2026)"@en ;
+    :hasEffectiveDate "2026-03-01"^^xsd:date ;
+    :hasDescription "Guidance on continuous consent management, chain-of-thought auditability, and action boundaries for autonomous AI agents"@en .
+
+:KVKK_Generative_AI_Guidance a :RegulatorySource ;
+    dct:title "KVKK Üretken Yapay Zeka ve Kişisel Verilerin Korunması Rehberi (Aralık 2025)"@tr ;
+    dct:title "KVKK Generative AI and Personal Data Protection Guidance (December 2025)"@en ;
+    :hasEffectiveDate "2025-12-01"^^xsd:date .
+
+:Turkey_UYZS a :RegulatorySource ;
+    dct:title "Ulusal Yapay Zeka Stratejisi 2021-2025 (UYZS)"@tr ;
+    dct:title "Turkey National AI Strategy 2021-2025"@en ;
+    :hasEffectiveDate "2021-08-20"^^xsd:date .
+
+:Turkey_2026_Program a :RegulatorySource ;
+    dct:title "2026 Yılı Cumhurbaşkanlığı Yıllık Programı"@tr ;
+    dct:title "Turkey 2026 Presidential Annual Program"@en ;
+    :hasEffectiveDate "2026-01-01"^^xsd:date .
+
+:OECD_AI_Principles a :RegulatorySource ;
+    dct:title "OECD AI Principles (2024 Revision)"@en ;
+    :hasEffectiveDate "2024-05-01"^^xsd:date .
+
+# ===========================================================================
+# INSTANCES: RISK TIERS
+# ===========================================================================
+
+:Risk_Unacceptable a :RiskTier ;
+    rdfs:label "Kabul Edilemez Risk"@tr ;
+    rdfs:label "Unacceptable Risk"@en .
+
+:Risk_High a :RiskTier ;
+    rdfs:label "Yüksek Risk"@tr ;
+    rdfs:label "High Risk"@en .
+
+:Risk_Limited a :RiskTier ;
+    rdfs:label "Sınırlı Risk"@tr ;
+    rdfs:label "Limited Risk"@en .
+
+:Risk_Minimal a :RiskTier ;
+    rdfs:label "Minimal Risk"@tr ;
+    rdfs:label "Minimal Risk"@en .
+
+# ===========================================================================
+# INSTANCES: INSTITUTIONS
+# ===========================================================================
+
+:CBDDO a :Institution ;
+    dct:title "Cumhurbaşkanlığı Dijital Dönüşüm Ofisi"@tr ;
+    dct:title "Presidency Digital Transformation Office"@en .
+
+:KVKK a :Institution ;
+    dct:title "Kişisel Verileri Koruma Kurumu"@tr ;
+    dct:title "Personal Data Protection Authority"@en .
+
+:NT_AI_Directorate a :Institution ;
+    dct:title "Millî Teknoloji ve Yapay Zekâ Genel Müdürlüğü"@tr ;
+    dct:title "National Technology and AI Directorate"@en ;
+    :hasDescription "Established 25 December 2025 under Ministry of Industry and Technology"@en .
+
+:Public_AI_Directorate a :Institution ;
+    dct:title "Kamu Yapay Zekâ Genel Müdürlüğü"@tr ;
+    dct:title "Public AI General Directorate"@en ;
+    :hasDescription "Established 25 December 2025 under Cybersecurity Presidency; oversees e-Devlet AI governance"@en .
+
+:BTK a :Institution ;
+    dct:title "Bilgi Teknolojileri ve İletişim Kurumu"@tr ;
+    dct:title "Information and Communication Technologies Authority"@en .
+
+# ===========================================================================
+# INSTANCES: AUTONOMY LEVELS
+# ===========================================================================
+
+:Autonomy_L0_FullyControlled a :AutonomyLevel ;
+    rdfs:label "Seviye 0: Tamamen İnsan Kontrollü"@tr .
+
+:Autonomy_L1_Advisory a :AutonomyLevel ;
+    rdfs:label "Seviye 1: Öneri Sunan"@tr .
+
+:Autonomy_L2_ApprovalRequired a :AutonomyLevel ;
+    rdfs:label "Seviye 2: Onayla Eylem Yapan"@tr .
+
+:Autonomy_L3_RestrictedAutonomous a :AutonomyLevel ;
+    rdfs:label "Seviye 3: Kısıtlı Otonom"@tr .
+
+:Autonomy_L4_FullyAutonomous a :AutonomyLevel ;
+    rdfs:label "Seviye 4: Tam Otonom"@tr .
+
+# ===========================================================================
+# GOVERNANCE REQUIREMENTS
+# ===========================================================================
+
+:Req_RiskClassification a :GovernanceRequirement ;
+    rdfs:label "Risk Sınıflandırması"@tr ;
+    rdfs:label "Risk Classification"@en ;
+    :hasDescription "AI systems must be classified into risk tiers before deployment"@en ;
+    :hasThreshold "0"^^xsd:decimal .
+
+:Req_BiasTesting a :GovernanceRequirement ;
+    rdfs:label "Yanlılık Testi"@tr ;
+    rdfs:label "Bias and Fairness Testing"@en ;
+    :hasDescription "Models must undergo systematic bias testing across demographic dimensions"@en ;
+    :hasThreshold "0.8"^^xsd:decimal ;
+    :hasSubRequirement :Req_RegionalFairness .
+
+:Req_RegionalFairness a :GovernanceRequirement ;
+    rdfs:label "Bölgesel Adillik"@tr ;
+    rdfs:label "Regional Fairness"@en ;
+    :hasDescription "East-West regional disparity must be < 0.80 disparate impact ratio"@en ;
+    :hasThreshold "0.80"^^xsd:decimal .
+
+:Req_Explainability a :GovernanceRequirement ;
+    rdfs:label "Açıklanabilirlik"@tr ;
+    rdfs:label "Explainability"@en ;
+    :hasDescription "AI predictions must be explainable with coverage > 95%"@en ;
+    :hasThreshold "0.95"^^xsd:decimal .
+
+:Req_HumanOversight a :GovernanceRequirement ;
+    rdfs:label "İnsan Gözetimi"@tr ;
+    rdfs:label "Human Oversight"@en ;
+    :hasDescription "High-risk systems require human-in-the-loop escalation"@en .
+
+:Req_DataGovernance a :GovernanceRequirement ;
+    rdfs:label "Veri Yönetişimi"@tr ;
+    rdfs:label "Data Governance"@en ;
+    :hasDescription "Personal data processing must comply with KVKK principles"@en .
+
+:Req_PrivacyImpactAssessment a :GovernanceRequirement ;
+    rdfs:label "Gizlilik Etki Değerlendirmesi"@tr ;
+    rdfs:label "Privacy Impact Assessment (PIA)"@en .
+
+:Req_ContinuousConsent a :GovernanceRequirement ;
+    rdfs:label "Sürekli İzin Yönetimi"@tr ;
+    rdfs:label "Continuous Consent Management"@en ;
+    :hasDescription "Agentic AI systems must verify consent for each data processing action"@en ;
+    :appliesToAutonomyLevel :Autonomy_L2_ApprovalRequired, :Autonomy_L3_RestrictedAutonomous, :Autonomy_L4_FullyAutonomous .
+
+:Req_ChainOfThoughtAudit a :GovernanceRequirement ;
+    rdfs:label "Zincirleme Düşünce Denetlenebilirliği"@tr ;
+    rdfs:label "Chain-of-Thought Auditability"@en ;
+    :hasDescription "Agentic AI decisions must be fully traceable through chain-of-thought logs"@en ;
+    :appliesToAutonomyLevel :Autonomy_L2_ApprovalRequired, :Autonomy_L3_RestrictedAutonomous .
+
+:Req_ActionBoundary a :GovernanceRequirement ;
+    rdfs:label "Eylem Sınırı Tanımı"@tr ;
+    rdfs:label "Action Boundary Definition"@en ;
+    :hasDescription "Agentic AI must operate within defined action boundaries"@en ;
+    :appliesToAutonomyLevel :Autonomy_L1_Advisory, :Autonomy_L2_ApprovalRequired, :Autonomy_L3_RestrictedAutonomous, :Autonomy_L4_FullyAutonomous .
+
+:Req_DeepfakeLabeling a :GovernanceRequirement ;
+    rdfs:label "Derin Sahte Etiketleme"@tr ;
+    rdfs:label "Deepfake Labeling"@en ;
+    :hasDescription "AI-generated content must be labeled 'YZ Tarafından Üretilmiştir'"@tr ;
+    :hasPenalty "500,000 TL - 5,000,000 TL idari para cezası"@tr .
+
+:Req_SixHourRemoval a :GovernanceRequirement ;
+    rdfs:label "6 Saat Kaldırma Süresi"@tr ;
+    rdfs:label "6-Hour Removal Window"@en ;
+    :hasDescription "Harmful AI content must be removed within 6 hours"@en ;
+    :hasPenalty "10,000,000 TL'ye kadar idari para cezası"@tr .
+
+:Req_CitizenTrust a :GovernanceRequirement ;
+    rdfs:label "Vatandaş Güveni Ölçümü"@tr ;
+    rdfs:label "Citizen Trust Measurement"@en ;
+    :hasDescription "Governance intensity must be dynamically adjusted based on citizen trust index"@en .
+
+:Req_RegulatoryUpdate a :GovernanceRequirement ;
+    rdfs:label "Mevzuat Güncellemesi"@tr ;
+    rdfs:label "Regulatory Update"@en ;
+    :hasDescription "Pipeline must auto-update when new regulations are enacted"@en .
+
+# ===========================================================================
+# PIPELINE COMPONENTS
+# ===========================================================================
+
+:Comp_BiasTestSuite a :PipelineComponent ;
+    rdfs:label "Yanlılık Test Paketi"@tr ;
+    rdfs:label "Bias Testing Suite"@en ;
+    :produces :Metric_DemographicParity, :Metric_DisparateImpact ;
+    :governedBy :EU_AI_Act, :Turkey_UYZS .
+
+:Comp_ExplainabilityValidator a :PipelineComponent ;
+    rdfs:label "Açıklanabilirlik Doğrulayıcı"@tr ;
+    rdfs:label "Explainability Validator"@en ;
+    :produces :Metric_SHAPCoverage ;
+    :governedBy :EU_AI_Act .
+
+:Comp_PIAAutomation a :PipelineComponent ;
+    rdfs:label "PIA Otomasyonu"@tr ;
+    rdfs:label "PIA Automation"@en ;
+    :produces :Artifact_PIAReport ;
+    :governedBy :KVKK_Generative_AI_Guidance, :Turkey_AI_Law_Bill_2234 .
+
+:Comp_RiskTierGate a :PipelineComponent ;
+    rdfs:label "Risk Kademesi Kapısı"@tr ;
+    rdfs:label "Risk Tier Gate"@en ;
+    :produces :Artifact_RiskCertificate ;
+    :governedBy :EU_AI_Act, :Turkey_AI_Law_Bill_2234 .
+
+:Comp_ModelRegistry a :PipelineComponent ;
+    rdfs:label "Model Kayıt Defteri"@tr ;
+    rdfs:label "Model Registry"@en ;
+    :produces :Artifact_RegistryEntry .
+
+:Comp_ContinuousConsentManager a :PipelineComponent ;
+    rdfs:label "Sürekli İzin Yöneticisi"@tr ;
+    rdfs:label "Continuous Consent Manager"@en ;
+    :produces :Metric_ConsentVerificationRate ;
+    :governedBy :KVKK_Agentic_AI_Guidance .
+
+:Comp_ActionBoundaryEngine a :PipelineComponent ;
+    rdfs:label "Eylem Sınırı Motoru"@tr ;
+    rdfs:label "Action Boundary Engine"@en ;
+    :produces :Metric_BoundaryViolationCount ;
+    :governedBy :KVKK_Agentic_AI_Guidance .
+
+:Comp_ChainOfThoughtLogger a :PipelineComponent ;
+    rdfs:label "Zincirleme Düşünce Günlüğü"@tr ;
+    rdfs:label "Chain-of-Thought Logger"@en ;
+    :produces :Artifact_COTLog ;
+    :governedBy :KVKK_Agentic_AI_Guidance .
+
+:Comp_TrustIndex a :PipelineComponent ;
+    rdfs:label "Güven Endeksi Hesaplayıcı"@tr ;
+    rdfs:label "Trust Index Calculator"@en ;
+    :produces :Metric_VGE_Score .
+
+:Comp_ImpactAnalysis a :PipelineComponent ;
+    rdfs:label "Etki Analizi Motoru"@tr ;
+    rdfs:label "Impact Analysis Engine"@en ;
+    :produces :Artifact_ImpactReport ;
+    :governedBy :Turkey_AI_Law_Bill_2234 .
+
+:Comp_DeepfakeLabeler a :PipelineComponent ;
+    rdfs:label "Derin Sahte Etiketleyici"@tr ;
+    rdfs:label "Deepfake Labeler"@en ;
+    :produces :Artifact_LabelVerification ;
+    :governedBy :Turkey_AI_Amendments_3358 .
+
+# ===========================================================================
+# METRICS / ARTIFACTS
+# ===========================================================================
+
+:Metric_DemographicParity a :MetricArtifact ;
+    rdfs:label "Demografik Eşitlik Oranı"@tr ;
+    rdfs:label "Demographic Parity Ratio"@en .
+
+:Metric_DisparateImpact a :MetricArtifact ;
+    rdfs:label "Farklı Etki Oranı"@tr ;
+    rdfs:label "Disparate Impact Ratio"@en .
+
+:Metric_SHAPCoverage a :MetricArtifact ;
+    rdfs:label "SHAP Kapsama Yüzdesi"@tr ;
+    rdfs:label "SHAP Coverage Percentage"@en .
+
+:Artifact_PIAReport a :MetricArtifact ;
+    rdfs:label "Gizlilik Etki Değerlendirme Raporu"@tr ;
+    rdfs:label "PIA Report"@en .
+
+:Artifact_RiskCertificate a :MetricArtifact ;
+    rdfs:label "Risk Sertifikası"@tr ;
+    rdfs:label "Risk Certificate"@en .
+
+:Artifact_RegistryEntry a :MetricArtifact ;
+    rdfs:label "Kayıt Defteri Girişi"@tr ;
+    rdfs:label "Registry Entry"@en .
+
+:Metric_ConsentVerificationRate a :MetricArtifact ;
+    rdfs:label "İzin Doğrulama Oranı"@tr ;
+    rdfs:label "Consent Verification Rate"@en .
+
+:Metric_BoundaryViolationCount a :MetricArtifact ;
+    rdfs:label "Eylem Sınırı İhlal Sayısı"@tr ;
+    rdfs:label "Action Boundary Violation Count"@en .
+
+:Artifact_COTLog a :MetricArtifact ;
+    rdfs:label "Zincirleme Düşünce Günlüğü"@tr ;
+    rdfs:label "Chain-of-Thought Audit Log"@en .
+
+:Metric_VGE_Score a :MetricArtifact ;
+    rdfs:label "Vatandaş Güven Endeksi Puanı"@tr ;
+    rdfs:label "Citizen Trust Index Score"@en ;
+    :hasMetricValue "0.75"^^xsd:decimal .
+
+:Artifact_ImpactReport a :MetricArtifact ;
+    rdfs:label "Etki Değerlendirme Raporu"@tr ;
+    rdfs:label "Impact Assessment Report"@en .
+
+:Artifact_LabelVerification a :MetricArtifact ;
+    rdfs:label "Etiket Doğrulama Kaydı"@tr ;
+    rdfs:label "Label Verification Record"@en .
+
+# ===========================================================================
+# REGULATORY SOURCE → REQUIREMENT MAPPINGS
+# ===========================================================================
+
+# EU AI Act
+:EU_AI_Act :requires :Req_RiskClassification, :Req_BiasTesting,
+    :Req_Explainability, :Req_HumanOversight, :Req_DataGovernance .
+
+# Turkey AI Law Bill 2/2234
+:Turkey_AI_Law_Bill_2234 :requires :Req_RiskClassification,
+    :Req_PrivacyImpactAssessment, :Req_HumanOversight .
+
+# Turkey AI Amendments Bill 2/3358
+:Turkey_AI_Amendments_3358 :requires :Req_DeepfakeLabeling,
+    :Req_SixHourRemoval .
+
+# KVKK Agentic AI Guidance
+:KVKK_Agentic_AI_Guidance :requires :Req_ContinuousConsent,
+    :Req_ChainOfThoughtAudit, :Req_ActionBoundary .
+
+# KVKK Generative AI Guidance
+:KVKK_Generative_AI_Guidance :requires :Req_DataGovernance,
+    :Req_PrivacyImpactAssessment .
+
+# Turkey National AI Strategy
+:Turkey_UYZS :requires :Req_BiasTesting, :Req_CitizenTrust .
+
+# Turkey 2026 Program
+:Turkey_2026_Program :requires :Req_HumanOversight, :Req_RegulatoryUpdate .
+
+# OECD AI Principles
+:OECD_AI_Principles :requires :Req_BiasTesting, :Req_Explainability,
+    :Req_HumanOversight .
+
+# ===========================================================================
+# REQUIREMENT → PIPELINE COMPONENT MAPPINGS
+# ===========================================================================
+
+:Req_RiskClassification :enforcedBy :Comp_RiskTierGate .
+:Req_BiasTesting :enforcedBy :Comp_BiasTestSuite .
+:Req_Explainability :enforcedBy :Comp_ExplainabilityValidator .
+:Req_HumanOversight :enforcedBy :Comp_ModelRegistry .
+:Req_DataGovernance :enforcedBy :Comp_PIAAutomation .
+:Req_PrivacyImpactAssessment :enforcedBy :Comp_PIAAutomation .
+:Req_ContinuousConsent :enforcedBy :Comp_ContinuousConsentManager .
+:Req_ChainOfThoughtAudit :enforcedBy :Comp_ChainOfThoughtLogger .
+:Req_ActionBoundary :enforcedBy :Comp_ActionBoundaryEngine .
+:Req_CitizenTrust :enforcedBy :Comp_TrustIndex .
+:Req_RegulatoryUpdate :enforcedBy :Comp_ImpactAnalysis .
+:Req_DeepfakeLabeling :enforcedBy :Comp_DeepfakeLabeler .
+:Req_RegionalFairness :enforcedBy :Comp_BiasTestSuite .
+
+# ===========================================================================
+# INSTITUTION ASSIGNMENTS
+# ===========================================================================
+
+:Req_RiskClassification :assignedTo :CBDDO .
+:Req_BiasTesting :assignedTo :NT_AI_Directorate .
+:Req_Explainability :assignedTo :NT_AI_Directorate .
+:Req_HumanOversight :assignedTo :CBDDO .
+:Req_DataGovernance :assignedTo :KVKK .
+:Req_PrivacyImpactAssessment :assignedTo :KVKK .
+:Req_ContinuousConsent :assignedTo :KVKK .
+:Req_ChainOfThoughtAudit :assignedTo :KVKK .
+:Req_ActionBoundary :assignedTo :Public_AI_Directorate .
+:Req_CitizenTrust :assignedTo :Public_AI_Directorate .
+:Req_RegulatoryUpdate :assignedTo :Public_AI_Directorate .
+:Req_DeepfakeLabeling :assignedTo :BTK .
+:Req_SixHourRemoval :assignedTo :BTK .
+
+# ===========================================================================
+# END OF ONTOLOGY
+# ===========================================================================
